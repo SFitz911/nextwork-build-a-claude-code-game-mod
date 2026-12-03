@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word rounds: while you wait</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: #fbf6ee; color: #2b2118; font: 17px/1.5 Georgia, "Times New Roman", serif; }
+  .panel { width: min(36rem, 92vw); padding: 2rem 2.2rem; background: #fff; border: 3px solid #2b2118; box-shadow: 8px 8px 0 #e0a43a; }
+  .turn { font: 600 .85rem/1 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+  .turn::before { content: "● "; color: #d1495b; }
+  body[data-turn="done"] .turn::before { color: #2e8b57; }
+  h1 { margin: .6rem 0 .2rem; font-size: 2.1rem; }
+  .row { display: flex; gap: 1.5rem; margin: 1rem 0; font-family: ui-monospace, Menlo, monospace; }
+  .row b { font-size: 1.6rem; display: block; }
+  #word { font: 700 2.4rem/1.2 ui-monospace, Menlo, monospace; padding: .8rem 0; text-align: center; border-top: 2px dashed #c9b9a3; border-bottom: 2px dashed #c9b9a3; }
+  #entry { width: 100%; box-sizing: border-box; margin-top: 1rem; padding: .7rem .8rem; font: 1.3rem ui-monospace, Menlo, monospace; border: 2px solid #2b2118; }
+  #entry[aria-invalid="true"] { background: #fde2e4; border-color: #d1495b; }
+  #entry:disabled { opacity: .5; }
+  #finished { margin-top: 1.2rem; padding: .8rem 1rem; background: #2e8b57; color: #fff; font-weight: 700; }
+  small { color: #7a6a58; }
+</style>
+</head>
+<body data-turn="__TURN_STATE__">
+<div class="panel">
+  <div class="turn" id="turn">Agent turn running</div>
+  <h1>Word rounds</h1>
+  <small>Type each word and it counts the moment it matches. A round lasts 45 seconds, then starts over.</small>
+  <div class="row">
+    <div>this round<b id="count">0</b></div>
+    <div>best round<b id="record">0</b></div>
+    <div>seconds left<b id="clock">45</b></div>
+  </div>
+  <div id="word"></div>
+  <input id="entry" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="type the word">
+  <div id="finished" hidden>The turn has finished. Go and read what the agent did.</div>
+</div>
+<script>
+(() => {
+  const WORDS = ['lantern', 'harbor', 'velvet', 'thimble', 'orchard', 'gravel', 'saffron', 'compass',
+                 'meadow', 'kettle', 'quarry', 'pebble', 'juniper', 'anchor', 'biscuit', 'tundra']
+  const ROUND_SECONDS = 45
+  const STORE = 'wyw:best-round'
+  const $ = id => document.getElementById(id)
+  const done = document.body.dataset.turn === 'done'
+  let count = 0, left = ROUND_SECONDS, last = -1
+  let record = Number(safeGet(STORE)) || 0
+
+  function safeGet(k) { try { return localStorage.getItem(k) } catch { return null } }
+  function safeSet(k, v) { try { localStorage.setItem(k, v) } catch { /* private mode: play without saving */ } }
+
+  function nextWord() {
+    let i
+    do { i = Math.floor(Math.random() * WORDS.length) } while (i === last)
+    last = i
+    $('word').textContent = WORDS[i]
+    $('entry').value = ''
+    $('entry').removeAttribute('aria-invalid')
+  }
+
+  function show() {
+    $('count').textContent = count
+    $('record').textContent = record
+    $('clock').textContent = left
+  }
+
+  $('entry').addEventListener('input', e => {
+    const target = $('word').textContent, typed = e.target.value
+    if (typed === target) {
+      count += 1
+      if (count > record) { record = count; safeSet(STORE, String(record)) }   // saved straight away, not at round end
+      nextWord()
+    } else if (!target.startsWith(typed)) {
+      e.target.setAttribute('aria-invalid', 'true')
+    } else {
+      e.target.removeAttribute('aria-invalid')
+    }
+    show()
+  })
+
+  if (done) {
+    $('turn').textContent = 'Agent turn finished'
+    $('finished').hidden = false
+    $('entry').disabled = true
+    $('word').textContent = '—'
+  } else {
+    nextWord()
+    $('entry').focus()
+    setInterval(() => {
+      left -= 1
+      if (left === 0) { left = ROUND_SECONDS; count = 0 }
+      show()
+    }, 1000)
+  }
+  show()
+})()
+</script>
+</body>
+</html>

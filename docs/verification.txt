@@ -1,0 +1,15 @@
+$ /workspace/nextwork-portfolio/tools-node/cc/node_modules/.bin/claude plugin validate ./while-you-wait | tail -1 && CLAUDE=/workspace/nextwork-portfolio/tools-node/cc/node_modules/.bin/claude bash package.sh >/dev/null && test -s while-you-wait.zip && grep -q 'FRIEND TEST OK' docs/friend-test.txt && grep -c opened docs/browser-open-log.txt && WD=$(mktemp -d) && mkdir -p $WD/w && for s in running done; do sed "s/__TURN_STATE__/$s/" while-you-wait/game/index.html > $WD/w/$( [ $s = running ] && echo index || echo done ).html; done && node tests/game.test.mjs $WD/w
+
+✔ Validation passed
+2
+ok   running page says the turn is running
+ok   three typed words count 3
+ok   and set the best round to 3
+ok   a wrong letter marks the field invalid
+ok   deleting back to a correct prefix clears it
+ok   best round is still 3 after closing and reopening the browser
+ok   done page says the turn finished
+ok   done page shows the banner and locks the input
+GAME OK
+
+[exit code 0]
