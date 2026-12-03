@@ -1,0 +1,2 @@
+01:27:10 opened $HOME/.claude/while-you-wait/index.html
+01:27:16 opened $HOME/.claude/while-you-wait/done.html

@@ -1,0 +1,5 @@
+tool calls: 0; exit 0; wrote <fresh-temp-dir>/home/session.md
+--- friend's browser log
+01:26:15 opened <fresh-temp-dir>/home/.claude/while-you-wait/index.html
+01:26:30 opened <fresh-temp-dir>/home/.claude/while-you-wait/done.html
+FRIEND TEST OK (<fresh-temp-dir>)

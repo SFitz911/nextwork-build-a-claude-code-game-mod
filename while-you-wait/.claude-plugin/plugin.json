@@ -1,0 +1,6 @@
+{
+  "name": "while-you-wait",
+  "version": "0.2.0",
+  "description": "A word-typing game that opens in the browser while an agent turn runs and switches to a finished page when the turn ends",
+  "author": { "name": "Sean Fitzgerald" }
+}

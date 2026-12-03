@@ -1,0 +1,4 @@
+{
+  "description": "while-you-wait: opens the word game when a main turn starts and the finished page when it ends",
+  "modules": ["./turns.js"]
+}
